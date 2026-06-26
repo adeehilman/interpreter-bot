@@ -1,0 +1,6 @@
+{
+  "Name": "Interpreter Robot",
+  "ProjectType": "Process",
+  "Description": "",
+  "MainFile": "Main.xaml"
+}

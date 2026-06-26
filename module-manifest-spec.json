@@ -1,0 +1,167 @@
+{
+  "$schema": "internal://rpa-lowcode/module-manifest/v1",
+  "version": "1.0.0",
+  "role": "Spesifikasi format manifest modul. Tiap modul .xaml punya SATU manifest JSON pendamping. Manifest = kontrak yang dibaca composer (render port + label + validasi) dan validator CI (cek cocok dengan xaml). Manifest TIDAK berisi logika; logika ada di xaml. Manifest hanya mendeklarasikan permukaan (port) modul.",
+
+  "relasiDenganKontrakLain": {
+    "typeSystem": "Setiap 'type' di port HARUS merujuk id yang ada di type-system.json. Composer pakai untuk warna+validasi; validator pakai untuk cek tipe .NET di xaml.",
+    "xaml": "Setiap port input -> key yang dibaca xaml dari in_Args. Setiap port output -> key yang ditulis xaml ke out_Args. Nama 'port' = nama key di amplop Dictionary. Harus persis sama.",
+    "flowConfig": "Node di flow-config.json merujuk modul ini via moduleId. inputs statis & edges di flow-config harus sesuai port yang dideklarasi di sini."
+  },
+
+  "schema": {
+    "moduleId": {
+      "type": "string",
+      "required": true,
+      "desc": "Identitas unik modul. HARUS sama dengan nama file: Modules\\{moduleId}.xaml. Jadi registry = konvensi nama. Huruf kecil, tanpa spasi (snake_case)."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "desc": "Nama tampilan di composer (bahasa manusia). Mis. 'Baca File Excel'."
+    },
+    "description": {
+      "type": "string",
+      "required": false,
+      "desc": "Penjelasan singkat untuk user di composer (tooltip/panel)."
+    },
+    "category": {
+      "type": "string",
+      "required": false,
+      "desc": "Pengelompokan di palet composer. Mis. 'Excel', 'Browser', 'Logika', 'Input'."
+    },
+    "icon": {
+      "type": "string",
+      "required": false,
+      "desc": "Nama/identitas ikon untuk node di composer (opsional)."
+    },
+    "inputs": {
+      "type": "array<Port>",
+      "required": true,
+      "desc": "Daftar port input. Boleh kosong []. Tiap port = satu key yang dibaca xaml dari in_Args."
+    },
+    "outputs": {
+      "type": "array<Port>",
+      "required": true,
+      "desc": "Daftar port output. Boleh kosong []. Tiap port = satu key yang ditulis xaml ke out_Args."
+    }
+  },
+
+  "portSchema": {
+    "comment": "Bentuk satu objek Port di dalam inputs[] atau outputs[].",
+    "port": {
+      "type": "string",
+      "required": true,
+      "desc": "Nama port = nama key di amplop Dictionary (in_Args/out_Args). snake_case. Unik dalam satu daftar. Inilah yang dirujuk edges di flow-config: {node, port}."
+    },
+    "type": {
+      "type": "string",
+      "required": true,
+      "desc": "Tipe baku. HARUS salah satu id di type-system.json (Text, Number, Table, FileRef, dst). Menentukan warna port & aturan sambungan."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "desc": "Nama port versi manusia di composer. Mis. 'Lokasi file Excel'."
+    },
+    "required": {
+      "type": "boolean",
+      "required": false,
+      "default": true,
+      "desc": "HANYA untuk input. true = composer wajib memastikan port terisi (isian statis ATAU edge masuk) sebelum flow boleh di-run. false = opsional. Diabaikan untuk output."
+    },
+    "allowStatic": {
+      "type": "boolean",
+      "required": false,
+      "default": true,
+      "desc": "HANYA untuk input. true = user boleh mengetik nilai langsung di node (field). false = port hanya bisa diisi lewat edge (mis. Table tidak masuk akal diketik manual). Diabaikan untuk output."
+    },
+    "default": {
+      "type": "any",
+      "required": false,
+      "desc": "HANYA untuk input. Nilai awal isian statis bila ada. Opsional."
+    },
+    "interactive": {
+      "type": "boolean",
+      "required": false,
+      "default": false,
+      "desc": "HANYA untuk input. true = nilai diisi user saat RUN (form interaktif), bukan saat design. Hook untuk keputusan terbuka 'kapan input diisi'. Belum aktif, tapi formatnya disiapkan."
+    }
+  },
+
+  "aturanValidasiManifest": [
+    "moduleId unik di seluruh katalog & cocok nama file xaml.",
+    "Setiap port.type ada di type-system.json. Tipe tak dikenal -> manifest ditolak.",
+    "Nama port unik di dalam inputs[]; unik di dalam outputs[].",
+    "Field khusus-input (required, allowStatic, default, interactive) tidak boleh dipakai di outputs[].",
+    "Input dengan allowStatic=false TIDAK boleh punya default (tak ada tempat mengetik)."
+  ],
+
+  "contohManifest": {
+    "comment": "Dua contoh untuk dua case nyata user. Inilah bentuk file manifest sungguhan yang akan ada di katalog.",
+
+    "read_excel": {
+      "moduleId": "read_excel",
+      "label": "Baca File Excel",
+      "description": "Membaca sheet pertama sebuah file Excel menjadi tabel.",
+      "category": "Excel",
+      "inputs": [
+        {
+          "port": "path",
+          "type": "FileRef",
+          "label": "Lokasi file Excel",
+          "required": true,
+          "allowStatic": true,
+          "default": ""
+        },
+        {
+          "port": "sheet",
+          "type": "Text",
+          "label": "Nama sheet",
+          "required": false,
+          "allowStatic": true,
+          "default": "Sheet1"
+        }
+      ],
+      "outputs": [
+        { "port": "rows",  "type": "Table",  "label": "Isi tabel" },
+        { "port": "count", "type": "Number", "label": "Jumlah baris" }
+      ]
+    },
+
+    "loop_login_browser": {
+      "moduleId": "loop_login_browser",
+      "label": "Login Browser (per baris)",
+      "description": "Untuk tiap baris tabel, buka browser dan login memakai kolom username & password.",
+      "category": "Browser",
+      "inputs": [
+        {
+          "port": "credentials",
+          "type": "Table",
+          "label": "Tabel kredensial",
+          "required": true,
+          "allowStatic": false
+        },
+        {
+          "port": "login_url",
+          "type": "Text",
+          "label": "URL halaman login",
+          "required": true,
+          "allowStatic": true,
+          "default": "https://"
+        }
+      ],
+      "outputs": [
+        { "port": "success_count", "type": "Number", "label": "Jumlah login berhasil" },
+        { "port": "report",        "type": "Table",  "label": "Laporan hasil per baris" }
+      ]
+    }
+  },
+
+  "catatanDesain": [
+    "Manifest sengaja TIDAK menyimpan tipe .NET; itu tugas type-system.json. Manifest hanya menyebut id tipe baku. Pemisahan ini menjaga satu sumber kebenaran tipe.",
+    "Nama port = nama key amplop. Disiplin ini yang membuat Main bisa mengisi in_Args & membaca out_Args tanpa tahu modul apa pun di muka.",
+    "allowStatic=false pada port Table (loop_login_browser.credentials) memaksa nilainya datang dari edge -> persis kasus user: tabel dari read_excel ditarik ke sini.",
+    "Field 'interactive' & 'required' adalah dua jalur berbeda mengisi input: design-time statis, edge dari node lain, atau run-time interaktif. Composer memakai ketiganya untuk aturan kelengkapan."
+  ]
+}

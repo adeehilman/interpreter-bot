@@ -1,0 +1,30 @@
+{
+  "flowId": "test_excel_to_writetxt",
+  "flowName": "Tes Engine - Excel -> Tulis TXT",
+
+  "nodes": [
+    {
+      "id": "node_1",
+      "moduleId": "read_excel",
+      "inputs": {
+        "path": "C:/input/test.xlsx",
+        "sheet": "Sheet1"
+      }
+    },
+    {
+      "id": "node_2",
+      "moduleId": "loop_write_txt",
+      "inputs": {
+        "out_path": "C:/output/hasil.txt"
+      }
+    }
+  ],
+
+  "edges": [
+    {
+      "id": "edge_1",
+      "from": { "node": "node_1", "port": "rows" },
+      "to":   { "node": "node_2", "port": "rows" }
+    }
+  ]
+}

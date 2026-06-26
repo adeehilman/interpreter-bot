@@ -1,0 +1,28 @@
+﻿{
+  "flowId": "test_read_excel_single_node",
+  "flowName": "Tes Engine - Baca Excel 1 Node",
+  "_comment": "FIXTURE TES, bukan flow produk. Tujuan: buktikan Main.xaml bisa baca config -> Invoke read_excel.xaml dinamis by-name -> terima DataTable di out_Args -> simpan ke memory bag -> SUCCESS. Ganti path 'inputs.path' ke file Excel nyata di PC sebelum run.",
+
+  "nodes": [
+    {
+      "id": "node_1",
+      "moduleId": "read_excel",
+      "inputs": {
+        "path": "D:\\RPA\\Asus\\WO Pick Material\\input\\RPA WO LIST B1403CVA_ID.xlsx",
+        "sheet": "Sheet1"
+      }
+    }
+  ],
+
+  "edges": [],
+
+  "_hasilYangDiharapkan": {
+    "out_Status": "SUCCESS",
+    "memoryBag": {
+      "node_1.rows": "<DataTable berisi isi Sheet1>",
+      "node_1.count": "<jumlah baris, Double>"
+    },
+    "out_FailedNodeId": "",
+    "catatan": "Jika out_Status=FAILED dengan FailedNodeId=node_1 -> cek file ada & read_excel.xaml benar. Jika VALIDATION_ERROR -> cek Modules\\read_excel.xaml ditemukan oleh Main."
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "internal://rpa-lowcode/type-system/v1",
+  "version": "1.0.0",
+  "description": "Kontrak tipe tunggal. Satu-satunya sumber kebenaran tipe yang dibaca oleh tiga pihak: (1) composer web - untuk render port & validasi sambungan design-time, (2) validator CI - untuk cek manifest cocok dengan tipe .NET di xaml sebelum publish nupkg, (3) modul xaml - secara tidak langsung, karena cast in_Args/out_Args mengandalkan jaminan tipe ini. JANGAN ubah sembarangan: perubahan di sini berdampak serempak ke ketiga pihak.",
+
+  "types": [
+    {
+      "id": "Text",
+      "label": "Teks",
+      "dotnet": "System.String",
+      "color": "#3b82f6",
+      "description": "String teks bebas.",
+      "default": ""
+    },
+    {
+      "id": "Number",
+      "label": "Angka",
+      "dotnet": "System.Double",
+      "color": "#22c55e",
+      "description": "Bilangan. Disimpan sebagai Double agar muat integer maupun desimal.",
+      "default": 0
+    },
+    {
+      "id": "Integer",
+      "label": "Bilangan Bulat",
+      "dotnet": "System.Int32",
+      "color": "#16a34a",
+      "description": "Bilangan bulat. Dipisah dari Number bila modul butuh indeks/jumlah eksak.",
+      "default": 0
+    },
+    {
+      "id": "Boolean",
+      "label": "Ya/Tidak",
+      "dotnet": "System.Boolean",
+      "color": "#9ca3af",
+      "description": "Nilai benar/salah.",
+      "default": false
+    },
+    {
+      "id": "Table",
+      "label": "Tabel",
+      "dotnet": "System.Data.DataTable",
+      "color": "#f97316",
+      "description": "Tabel baris-kolom. Output khas Read Range Excel.",
+      "default": null
+    },
+    {
+      "id": "FileRef",
+      "label": "Berkas",
+      "dotnet": "System.String",
+      "color": "#a855f7",
+      "description": "Referensi ke berkas berupa PATH absolut (bukan isi berkas). Secara .NET sama dengan Text, tapi DIBEDAKAN di level produk: composer tidak boleh menyambung FileRef ke port Text begitu saja.",
+      "default": ""
+    },
+    {
+      "id": "FolderRef",
+      "label": "Folder",
+      "dotnet": "System.String",
+      "color": "#8b5cf6",
+      "description": "Referensi ke folder berupa PATH absolut. Sama seperti FileRef, dibedakan dari Text di level produk.",
+      "default": ""
+    },
+    {
+      "id": "Object",
+      "label": "Objek",
+      "dotnet": "System.Object",
+      "color": "#ef4444",
+      "description": "Data terstruktur kompleks/nested (mis. JObject). Tipe paling longgar; pakai hanya bila tidak ada tipe lebih spesifik.",
+      "default": null
+    },
+    {
+      "id": "Array",
+      "label": "Daftar",
+      "dotnet": "System.Collections.Generic.List<System.Object>",
+      "color": "#eab308",
+      "description": "Daftar berurut berisi nilai apa pun.",
+      "default": null
+    }
+  ],
+
+  "compatibility": {
+    "description": "Aturan SAMBUNGAN di composer: ketika user menarik garis dari port output (from) ke port input (to), apakah diizinkan? Kunci = tipe target (to). Nilai = daftar tipe sumber (from) yang boleh masuk. Selain Object, semua sambungan default-nya HARUS sama-persis untuk mencegah cast exception runtime. Pelonggaran (mis. Integer->Number) dicantumkan eksplisit di sini, tidak boleh diasumsikan composer sendiri.",
+    "rules": {
+      "Text":      ["Text"],
+      "Number":    ["Number", "Integer"],
+      "Integer":   ["Integer"],
+      "Boolean":   ["Boolean"],
+      "Table":     ["Table"],
+      "FileRef":   ["FileRef"],
+      "FolderRef": ["FolderRef"],
+      "Array":     ["Array"],
+      "Object":    ["Object", "Text", "Number", "Integer", "Boolean", "Table", "FileRef", "FolderRef", "Array"]
+    },
+    "notes": [
+      "Integer boleh masuk ke port Number (widening aman). Sebaliknya TIDAK: Number ke Integer ditolak karena bisa kehilangan desimal.",
+      "Object menerima apa saja (semua tipe adalah Object di .NET). Tapi keluar dari Object ke tipe spesifik TIDAK otomatis: port Text hanya menerima Text, bukan Object. Ini cegah cast paksa.",
+      "FileRef dan FolderRef dan Text sama-sama String di .NET, TAPI tidak saling kompatibel di composer. Pemisahan ini sengaja: melindungi makna bisnis di atas representasi .NET."
+    ]
+  },
+
+  "validatorMapping": {
+    "description": "Dipakai validator CI saat publish nupkg. Untuk tiap port di manifest, ambil 'id' tipe baku, cari 'dotnet'-nya di sini, lalu pastikan argumen padanan di dalam xaml bertipe .NET itu. Bila tidak cocok -> FAIL, publish dibatalkan.",
+    "rule": "manifest.port.type -> types[id].dotnet HARUS == tipe argumen .NET aktual di xaml (untuk key yang sama di in_Args/out_Args)."
+  },
+
+  "memoryBagContract": {
+    "storage": "System.Collections.Generic.Dictionary<System.String, System.Object>",
+    "keyFormat": "{nodeId}.{portName}",
+    "note": "Semua nilai disimpan sebagai Object di runtime. Tipe baku di tabel ini adalah lapisan DESIGN-TIME di atas Object; runtime tetap longgar, tiap modul cast sendiri sesuai tipe yang dijanjikan manifest."
+  }
+}

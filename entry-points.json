@@ -1,0 +1,47 @@
+{
+  "$schema": "https://cloud.uipath.com/draft/2024-12/entry-point",
+  "entryPoints": [
+    {
+      "filePath": "Main.xaml",
+      "uniqueId": "1b2a370a-01f9-48cf-9249-e736de268f4a",
+      "type": "process",
+      "input": {
+        "type": "object",
+        "properties": {
+          "in_FlowConfigPath": {
+            "type": "string",
+            "x-default-expression": "\"C:\\Users\\ade.hilman\\Documents\\UiPath\\Interpreter Robot\\flow-config-test-2node.json\"",
+            "default": "C:\\Users\\ade.hilman\\Documents\\UiPath\\Interpreter Robot\\flow-config-test-2node.json"
+          },
+          "in_RunParams": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            }
+          }
+        },
+        "required": []
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "out_Status": {
+            "type": "string"
+          },
+          "out_FailedNodeId": {
+            "type": "string"
+          },
+          "out_Message": {
+            "type": "string"
+          },
+          "out_Outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "flowId": "test_excel_to_loop_two_node",
+  "flowName": "Tes Engine - Excel -> Loop Login (2 Node + Edge)",
+  "_comment": "FIXTURE TES tahap 2. Buktikan aliran data antar-node: output DataTable node_1 mengalir lewat edge ke input node_2. Jalankan HANYA setelah tes 1-node berhasil. Butuh Modules\\loop_login_browser.xaml tersedia (boleh versi stub yang cuma menghitung baris dulu).",
+
+  "nodes": [
+    {
+      "id": "node_1",
+      "moduleId": "read_excel",
+      "inputs": {
+        "path": "C:\\input\\credentials.xlsx",
+        "sheet": "Sheet1"
+      }
+    },
+    {
+      "id": "node_2",
+      "moduleId": "loop_login_browser",
+      "inputs": {
+        "login_url": "https://contoh-login.local"
+      }
+    }
+  ],
+
+  "edges": [
+    {
+      "id": "edge_1",
+      "from": { "node": "node_1", "port": "rows" },
+      "to":   { "node": "node_2", "port": "credentials" }
+    }
+  ],
+
+  "_hasilYangDiharapkan": {
+    "urutanEksekusi": ["node_1", "node_2"],
+    "alasanUrutan": "node_2 punya edge masuk dari node_1, jadi in-degree node_2=1, node_1=0. Topological sort -> node_1 dulu.",
+    "resolusiInput_node_2": {
+      "credentials": "dari edge -> memoryBag['node_1.rows'] (DataTable)",
+      "login_url": "dari isian statis -> 'https://contoh-login.local'"
+    },
+    "out_Status": "SUCCESS"
+  }
+}
